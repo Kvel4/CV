@@ -1,0 +1,201 @@
+\documentclass[10pt, a4paper]{article}
+
+% Packages:
+\usepackage[
+    ignoreheadfoot,
+    top=1.7 cm,
+    bottom=1.7 cm,
+    left=1.8 cm,
+    right=1.8 cm,
+    footskip=0.8 cm,
+]{geometry}
+\usepackage{titlesec}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{primaryColor}{RGB}{0, 0, 0}
+\definecolor{linkColor}{RGB}{25, 65, 130}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{amsmath}
+\usepackage[
+    pdftitle={Даниил Монахов — Резюме},
+    pdfauthor={Даниил Монахов},
+    pdfcreator={LaTeX},
+    colorlinks=true,
+    urlcolor=linkColor
+]{hyperref}
+\usepackage{calc}
+\usepackage{bookmark}
+\usepackage{lastpage}
+\usepackage{changepage}
+\usepackage{paracol}
+\usepackage{ifthen}
+\usepackage{needspace}
+\usepackage{iftex}
+
+% Ensure generated PDF is machine-readable / ATS-parsable with Cyrillic:
+\ifPDFTeX
+    \input{glyphtounicode}
+    \pdfgentounicode=1
+    \usepackage{XCharter}
+    \usepackage[T2A]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage[english, russian]{babel}
+\fi
+
+% Layout settings:
+\raggedright
+\AtBeginEnvironment{adjustwidth}{\partopsep0pt}
+\pagestyle{empty}
+\setcounter{secnumdepth}{0}
+\setlength{\parindent}{0pt}
+\setlength{\topskip}{0pt}
+\setlength{\columnsep}{0.15cm}
+\pagenumbering{gobble}
+
+\titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing{\section}{-1pt}{0.30 cm}{0.16 cm}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\small$\bullet$}}$}
+\newenvironment{highlights}{
+    \begin{itemize}[
+        topsep=0.09 cm,
+        parsep=0.07 cm,
+        partopsep=0pt,
+        itemsep=0.03 cm,
+        leftmargin=11pt
+    ]
+}{
+    \end{itemize}
+}
+
+\newenvironment{onecolentry}{
+    \begin{adjustwidth}{0.00001 cm}{0.00001 cm}
+}{
+    \end{adjustwidth}
+}
+
+\newenvironment{twocolentry}[2][]{
+    \onecolentry
+    \def\secondColumn{#2}
+    \setcolumnwidth{\fill, 5.0 cm}
+    \begin{paracol}{2}
+}{
+    \switchcolumn \raggedleft \secondColumn
+    \end{paracol}
+    \endonecolentry
+}
+
+\newenvironment{header}{
+    \setlength{\topsep}{0pt}\par\kern\topsep\centering\linespread{1.35}
+}{
+    \par\kern\topsep
+}
+
+\let\hrefWithoutArrow\href
+
+\begin{document}
+    \newcommand{\AND}{\unskip
+        \cleaders\copy\ANDbox\hskip\wd\ANDbox
+        \ignorespaces
+    }
+    \newsavebox\ANDbox
+    \sbox\ANDbox{$|$}
+
+    \begin{header}
+        \fontsize{23 pt}{23 pt}\selectfont\textbf{Даниил Монахов}
+
+        \vspace{5 pt}
+
+        \small
+        \mbox{\hrefWithoutArrow{mailto:d.monakhov0@gmail.com}{d.monakhov0@gmail.com}}%
+        \kern 5.0 pt\AND\kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{tel:+7-985-461-52-63}{+7 985 461 52 63}}%
+        \kern 5.0 pt\AND\kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://t.me/Kvel4}{t.me/Kvel4}}%
+        \kern 5.0 pt\AND\kern 5.0 pt%
+        \mbox{\hrefWithoutArrow{https://github.com/kvel4}{github.com/kvel4}}%
+    \end{header}
+
+    \vspace{0.16 cm}
+
+    \section{Опыт работы}
+
+        \begin{twocolentry}{Янв 2025 – наст. время}
+            \textbf{Software Engineer}, \href{https://www.querifylabs.com/}{\textbf{Querify Labs}}
+        \end{twocolentry}
+
+        \vspace{0.07 cm}
+        \begin{onecolentry}
+            \textit{Разработка CedrusData — распределённого SQL-движка на базе Trino.}
+            \begin{highlights}
+                \item \textbf{Logical Properties:} Добавил в оптимизатор Trino слой логических свойств — гарантированных инвариантов промежуточных результатов (уникальные ключи и верхние границы числа строк), дополняющих приближённые статистики. Реализовал их проброс через коннекторы и планы запросов для уточнения оценок стоимости и удаления избыточных агрегаций и DISTINCT, ускорив целевые запросы до 7$\times$.
+                \item \textbf{Параллельное чтение таблиц:} Спроектировал единый слой параллельного чтения для JDBC-коннекторов Trino с подключаемыми стратегиями разбиения и универсальным range-партиционированием (по первичному ключу или заданной колонке). Реализовал нативные стратегии для ClickHouse (прямое пошардовое сканирование), Oracle (консистентное разбиение по ROWID через AS OF SCN) и Teradata (чтение по AMP с настраиваемым режимом pushdown).
+                \item \textbf{Распределённая запись в ClickHouse:} Заменил запись в распределённые таблицы ClickHouse через один узел на параллельный многошардовый пайплайн. Реализовал обнаружение топологии кластера, партиционирование и батчинг на стороне writer-узлов для снижения нагрузки на хранилище, точный учёт памяти буферизованной записи и транзакционный commit/rollback с восстановлением после частичных сбоев шардов.
+                \item \textbf{Query Pushdowns:} Расширил оптимизатор Trino и Connector SPI сквозной поддержкой pushdown оконных функций и UNION ALL; реализовал широкий набор pushdown функций, выражений, агрегаций и join-ов для коннекторов Greenplum, ClickHouse и SQL Server.
+            \end{highlights}
+        \end{onecolentry}
+
+        \vspace{0.20 cm}
+
+        \begin{twocolentry}{Окт 2021 – Дек 2024}
+            \textbf{Software Engineer}, \href{https://devexperts.com/}{\textbf{Devexperts}}
+        \end{twocolentry}
+
+        \vspace{0.07 cm}
+        \begin{onecolentry}
+            \textit{\href{https://devexperts.com/matching-engine/}{DXmatch} — low-latency биржевая платформа (matching engine, FIX/REST-шлюзы, market data, warehouse).}
+            \begin{highlights}
+                \item \textbf{Переработка модели ордеров и матчинга:} Совместно вёл архитектурную переработку модели ордеров и матчинга в сотрудничестве с международным клиентом. Разработал новый алгоритм матчинга ордеров, реализовал ключевые доменные сущности и пайплайны обработки, а также создал сервис-адаптер для интеграции расчётных рыночных цен от внешнего провайдера в matching engine.
+                \item \textbf{GC-Free Tracing:} Построил zero-allocation систему трейсинга для мониторинга задержек ордеров в реальном времени в matching engine и FIX-шлюзах. Реализовал экспорт спанов через SBE поверх Aeron IPC в адаптер с передачей в OpenTelemetry Collector, Jaeger и Cassandra.
+                \item \textbf{Кодогенерация поверх SBE:} Создал compile-time кодогенератор, формирующий внутренние классы-обёртки сущностей по SBE-схемам сообщений брокера, что устранило бойлерплейт и обеспечило типобезопасную обработку сообщений между сервисами.
+                \item \textbf{Технические интервью:} Проводил технические собеседования для кандидатов уровня junior и middle.
+            \end{highlights}
+        \end{onecolentry}
+
+    \vspace{0.10 cm}
+
+    \section{Образование}
+
+        \begin{twocolentry}{Сен 2024 – Июн 2026}
+            \textbf{Магистр компьютерных наук}, \href{https://itmo.ru/}{Университет ИТМО}
+        \end{twocolentry}
+        \begin{twocolentry}{Санкт-Петербург, Россия}
+            \textit{Прикладная математика и информатика (Компьютерные технологии)}
+        \end{twocolentry}
+
+        \vspace{0.12 cm}
+
+        \begin{twocolentry}{Сен 2019 – Июн 2023}
+            \textbf{Бакалавр компьютерных наук}, \href{https://itmo.ru/}{Университет ИТМО}
+        \end{twocolentry}
+        \begin{twocolentry}{Санкт-Петербург, Россия}
+            \textit{Прикладная математика и информатика (Компьютерные технологии)}
+        \end{twocolentry}
+
+    \vspace{0.10 cm}
+
+    \section{Навыки и технологии}
+
+        \begin{onecolentry}
+            \textbf{Ключевая экспертиза:} Distributed Systems, Query Optimization, Database Internals, High-Performance \& Concurrent Programming, GC-Free Java, Algorithms, System Design
+        \end{onecolentry}
+        \vspace{0.08 cm}
+        \begin{onecolentry}
+            \textbf{Языки программирования:} Java (Primary), SQL, Kotlin, Python; familiar with C++, Haskell
+        \end{onecolentry}
+        \vspace{0.08 cm}
+        \begin{onecolentry}
+            \textbf{СУБД и движки:} Trino, Apache Iceberg, ClickHouse, Greenplum, PostgreSQL, Oracle, Teradata, SQL Server
+        \end{onecolentry}
+        \vspace{0.08 cm}
+        \begin{onecolentry}
+            \textbf{Инструменты и стек:} Aeron, SBE, JDBC, jOOQ, OpenTelemetry, Docker, Maven, Gradle
+        \end{onecolentry}
+        \vspace{0.08 cm}
+        \begin{onecolentry}
+            \textbf{Языки:} Русский (родной), Английский (C1)
+        \end{onecolentry}
+
+\end{document}
