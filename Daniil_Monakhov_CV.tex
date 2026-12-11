@@ -129,9 +129,9 @@
 
         \vspace{0.08 cm}
         \begin{onecolentry}
-            \textit{Developing CedrusData, a distributed SQL query engine based on Trino.}
+            \textit{Developing \href{https://cedrusdata.ru/}{CedrusData}, a distributed SQL query engine based on Trino.}
             \begin{highlights}
-                \item \textbf{Logical Properties:} Added a logical-properties layer to Trino's optimizer — guaranteed invariants of intermediate query results (unique keys and upper bounds on row counts) that complement approximate statistics. Propagated them across connectors and query plans to refine cost estimation and eliminate redundant aggregations and DISTINCT stages, achieving up to a 7$\times$ speedup.
+                \item \textbf{Logical Properties:} Added a logical-properties layer to Trino's optimizer, providing guaranteed invariants of intermediate query results (unique keys and upper bounds on row counts) that complement approximate statistics. Propagated them across connectors and query plans to refine cost estimation and eliminate redundant aggregations and DISTINCT stages, achieving up to a 7$\times$ speedup.
                 \item \textbf{Parallel Table Scans:} Architected a unified parallel-read layer across Trino's JDBC connectors with pluggable split strategies and generic range partitioning (by primary key or explicit column). Built native strategies for ClickHouse (direct per-shard scanning), Oracle (snapshot-consistent ROWID chunking via AS OF SCN), and Teradata (per-AMP scans with configurable pushdown trade-offs).
                 \item \textbf{ClickHouse Distributed Writes:} Replaced single-node writes to ClickHouse distributed tables with a parallel multi-shard write pipeline. Implemented cluster topology discovery, writer-side partitioning and batching to reduce storage overhead, accurate memory reservation for buffered writes, and transactional commit/rollback with recovery from partial shard failures.
                 \item \textbf{Query Pushdowns:} Extended the Trino optimizer and connector SPI with end-to-end pushdown for window functions and UNION ALL, and implemented a wide range of function, expression, aggregation, and join pushdowns across the Greenplum, ClickHouse, and SQL Server connectors.
@@ -146,7 +146,7 @@
 
         \vspace{0.08 cm}
         \begin{onecolentry}
-            \textit{\href{https://devexperts.com/matching-engine/}{DXmatch} — low-latency exchange platform (matching engine, FIX/REST gateways, market data, warehouse).}
+            \textit{Developing \href{https://devexperts.com/matching-engine/}{DXmatch}, a low-latency exchange platform (matching engine, FIX/REST, market data, warehouse).}
             \begin{highlights}
                 \item \textbf{Order \& Matching Model Redesign:} Co-led an architectural redesign of the exchange order and matching model in collaboration with an international client. Developed a new order-matching algorithm, implemented core domain entities and processing pipelines, and built an adapter service integrating estimated market prices from an external provider into the matching engine.
                 \item \textbf{GC-Free Tracing:} Built a zero-allocation tracing system for real-time order-latency monitoring across the matching engine and FIX gateways. Exported spans via SBE over Aeron IPC to an adapter feeding OpenTelemetry Collector, Jaeger, and Cassandra.
